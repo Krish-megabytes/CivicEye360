@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
 
-const RETRY_WINDOW_MS = 60_000;
-const RETRY_DELAY_MS = 1_000;
+const RETRY_WINDOW_MS = env.dbRetryWindowMs;
+const RETRY_DELAY_MS = Math.min(1_000, Math.max(50, Math.floor(RETRY_WINDOW_MS / 10)));
 
 /**
  * Connects to MongoDB, waiting for the server to accept connections.

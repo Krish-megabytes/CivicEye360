@@ -168,7 +168,12 @@ export async function notifyStatusChange(params: {
 }
 
 export function reportLink(reportId: string, role: Role): string {
-  if (role === 'citizen') return `/reports/${reportId}`;
-  if (role === 'field_staff') return `/staff/reports/${reportId}`;
-  return `/admin/reports/${reportId}`;
+  const id = encodeURIComponent(reportId);
+  if (role === 'citizen') return `/reports/${id}`;
+  // There is no per-report staff page; the field workspace opens the same
+  // report detail view as residents do.
+  if (role === 'field_staff') return `/reports/${id}`;
+  // NGO partners have no admin workspace; their reports live in "My work".
+  if (role === 'ngo') return '/ngo/work';
+  return `/admin/reports/${id}`;
 }

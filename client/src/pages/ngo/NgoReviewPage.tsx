@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ExternalLink, RotateCcw } from 'lucide-react';
-import { api, type NgoTask } from '../../api';
+import { api, assetUrl, type NgoTask } from '../../api';
 import {
   Alert,
   Badge,
@@ -94,9 +94,9 @@ export function NgoReviewPage() {
 
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {task.evidence.map((photo, index) => (
-                  <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer" className="block">
+                  <a key={photo.id} href={assetUrl(photo.url)} target="_blank" rel="noreferrer" className="block">
                     <img
-                      src={photo.url}
+                      src={assetUrl(photo.url)}
                       alt={`Evidence ${index + 1} uploaded by ${task.ngo?.name ?? 'NGO'}`}
                       className="aspect-square w-full rounded-[10px] border border-line object-cover"
                     />

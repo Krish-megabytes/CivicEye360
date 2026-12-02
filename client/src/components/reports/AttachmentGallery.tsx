@@ -3,6 +3,7 @@ import { FileImage, ImageOff } from 'lucide-react';
 import type { Attachment } from '../../types';
 import { formatBytes, formatDate } from '../../utils/format';
 import { Badge } from '../ui/base';
+import { assetUrl } from '../../api';
 
 export function AttachmentGallery({ attachments }: { attachments: Attachment[] }) {
   if (attachments.length === 0) {
@@ -21,10 +22,11 @@ export function AttachmentGallery({ attachments }: { attachments: Attachment[] }
 
 function AttachmentCard({ attachment }: { attachment: Attachment }) {
   const [failed, setFailed] = useState(false);
+  const src = assetUrl(attachment.url);
   return (
     <li className="overflow-hidden border border-line bg-surface">
       <a
-        href={attachment.url}
+        href={src}
         target="_blank"
         rel="noreferrer"
         className="group block bg-paper-deep"
@@ -37,7 +39,7 @@ function AttachmentCard({ attachment }: { attachment: Attachment }) {
           </div>
         ) : (
           <img
-            src={attachment.url}
+            src={src}
             alt={attachment.originalName}
             loading="lazy"
             onError={() => setFailed(true)}

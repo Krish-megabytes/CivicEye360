@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Camera, ImagePlus, MapPin, RotateCcw } from 'lucide-react';
-import { api, type NgoTask } from '../../api';
+import { api, assetUrl, type NgoTask } from '../../api';
 import {
   Alert,
   Badge,
@@ -69,7 +69,6 @@ export function NgoWorkPage() {
   return (
     <>
       <PageHeader
-        eyebrow="NGO workspace"
         title="My work"
         description="Upload photos of the finished work and a short summary. An administrator checks every photo before the task counts as complete."
         actions={<LinkButton to="/ngo/tasks" variant="secondary">Find another task</LinkButton>}
@@ -105,7 +104,19 @@ export function NgoWorkPage() {
         {myTasks.map((task) => {
           const canEdit = task.status === 'claimed' || task.status === 'rejected';
           return (
-            <Panel key={task.id}>
+            <Panel key={task.id} className="relative overflow-hidden">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-[3px] ${
+                  task.status === 'rejected'
+                    ? 'bg-warn'
+                    : task.status === 'approved'
+                      ? 'bg-good'
+                      : task.status === 'submitted'
+                        ? 'bg-civic/50'
+                        : 'bg-civic'
+                }`}
+              />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +155,15 @@ export function NgoWorkPage() {
                   <div>
                     <div className="flex items-center justify-between">
                       <p className="text-[11px] font-semibold text-ink">Evidence photos</p>
-                      <span className="text-[10px] tabular-nums text-ink-faint">{task.evidence.length}/8</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="h-1 w-14 overflow-hidden rounded-full bg-paper-deep">
+                          <span
+                            className="block h-full rounded-full bg-civic"
+                            style={{ width: `${Math.min(100, (task.evidence.length / 8) * 100)}%` }}
+                          />
+                        </span>
+                        <span className="text-[10px] tabular-nums text-ink-faint">{task.evidence.length}/8</span>
+                      </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-ink-muted">
                       Show the completed work from more than one angle.
@@ -153,23 +172,36 @@ export function NgoWorkPage() {
                       {task.evidence.map((photo, index) => (
                         <a
                           key={photo.id}
-                          href={photo.url}
+                          href={assetUrl(photo.url)}
                           target="_blank"
                           rel="noreferrer"
                           className="block"
                           title={`Open photo ${index + 1}`}
                         >
                           <img
-                            src={photo.url}
+                            src={assetUrl(photo.url)}
                             alt={`Evidence ${index + 1} for ${task.title}`}
                             className="aspect-square w-full rounded-[8px] border border-line object-cover"
                           />
                         </a>
                       ))}
                       {task.evidence.length < 8 ? (
-                        <div className="grid aspect-square place-items-center rounded-[8px] border border-dashed border-line-strong text-[10px] text-ink-faint">
-                          + photo
-                        </div>
+                        <label className="grid aspect-square cursor-pointer place-items-center rounded-[8px] border border-dashed border-line-strong text-center text-[10px] font-semibold leading-tight text-ink-faint transition-colors hover:border-civic hover:text-civic">
+                          <span>
+                            +<br />photo
+                          </span>
+                          <input
+                            className="sr-only"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            aria-label={`Add a photo for ${task.reportId}`}
+                            disabled={busy === task.id}
+                            onChange={(event) => {
+                              void upload(task.id, event.target.files?.[0]);
+                              event.target.value = '';
+                            }}
+                          />
+                        </label>
                       ) : null}
                     </div>
                     <div className="mt-2.5 flex flex-wrap gap-2">
@@ -253,9 +285,9 @@ export function NgoWorkPage() {
                   <p className="text-[11px] font-semibold text-ink">Submitted evidence ({task.evidence.length})</p>
                   <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
                     {task.evidence.map((photo, index) => (
-                      <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer" className="block" title={`Open photo ${index + 1}`}>
+                      <a key={photo.id} href={assetUrl(photo.url)} target="_blank" rel="noreferrer" className="block" title={`Open photo ${index + 1}`}>
                         <img
-                          src={photo.url}
+                          src={assetUrl(photo.url)}
                           alt={`Evidence ${index + 1} for ${task.title}`}
                           className="aspect-square w-full rounded-[8px] border border-line object-cover"
                         />

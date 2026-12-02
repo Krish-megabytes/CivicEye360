@@ -31,6 +31,9 @@ const envSchema = z.object({
   PORT: numberFromEnv(4000).pipe(z.number().int().min(0)),
   CLIENT_ORIGIN: z.string().default('http://localhost:5199'),
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/civiceye360'),
+  // How long to keep retrying a failed initial MongoDB connection. Serverless
+  // deployments should keep this short so requests fail fast instead of timing out.
+  DB_RETRY_WINDOW_MS: numberFromEnv(60_000).pipe(z.number().int().min(0)),
   JWT_SECRET: z.string().optional(),
   SESSION_TTL_HOURS: numberFromEnv(12).pipe(z.number().positive()),
   COOKIE_SECURE: booleanFromEnv(false),
@@ -95,6 +98,7 @@ export const env = Object.freeze({
   port: raw.PORT > 0 ? raw.PORT : 4000,
   allowedOrigins,
   mongoUri: raw.MONGODB_URI,
+  dbRetryWindowMs: raw.DB_RETRY_WINDOW_MS,
   jwtSecret,
   sessionTtlHours: raw.SESSION_TTL_HOURS,
   cookieSecure: raw.COOKIE_SECURE || isProd,

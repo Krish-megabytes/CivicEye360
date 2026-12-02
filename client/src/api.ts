@@ -27,6 +27,19 @@ import type {
 } from './types';
 
 export const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+
+/**
+ * Resolve a server-relative file path (e.g. `/api/attachments/:id`) against the
+ * API origin, so attachment links still work when VITE_API_URL points at a
+ * different host than the web client.
+ */
+export function assetUrl(path: string): string {
+  if (!path) return path;
+  if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(path)) return path;
+  const base = API_BASE.replace(/\/api$/, '');
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 const CSRF_HEADER = 'X-Requested-With';
 const CSRF_VALUE = 'CivicEye360';
 

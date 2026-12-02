@@ -37,7 +37,7 @@ import { AdminMapPage } from './pages/admin/AdminMapPage';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import { RequireAuth, RequireRole, NotFoundPage } from './routes/guards';
+import { RequireAuth, RequirePermission, RequireRole, NotFoundPage } from './routes/guards';
 import './styles.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
@@ -111,11 +111,11 @@ function App() {
         <Route path="leaderboard" element={<NgoLeaderboardPage />} />
       </Route>
       <Route path="/admin/ngo-review" element={<RequireRole roles={['municipal_admin', 'platform_admin']}><NgoReviewPage /></RequireRole>} />
-      <Route path="/admin" element={<AdminOverviewPage />} />
-      <Route path="/admin/reports" element={<AdminReportsPage />} />
-      <Route path="/admin/reports/:reportId" element={<AdminReportDetailPage />} />
-      <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-      <Route path="/admin/map" element={<AdminMapPage />} />
+      <Route path="/admin" element={<RequirePermission permission="dashboard.view"><AdminOverviewPage /></RequirePermission>} />
+      <Route path="/admin/reports" element={<RequirePermission permission="dashboard.view"><AdminReportsPage /></RequirePermission>} />
+      <Route path="/admin/reports/:reportId" element={<RequirePermission permission="dashboard.view"><AdminReportDetailPage /></RequirePermission>} />
+      <Route path="/admin/analytics" element={<RequirePermission permission="analytics.view"><AdminAnalyticsPage /></RequirePermission>} />
+      <Route path="/admin/map" element={<RequirePermission permission="map.view"><AdminMapPage /></RequirePermission>} />
       <Route path="/admin/*" element={<ComingSoon title="Administration workspace" />} />
       <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/settings/profile" element={<ProfilePage />} />
@@ -124,6 +124,6 @@ function App() {
   </Routes></ToastProvider></AuthProvider></BrowserRouter></QueryClientProvider>;
 }
 
-function ComingSoon({ title }: { title: string }) { return <main className="mx-auto max-w-3xl"><h1 className="text-2xl font-bold text-ink">{title}</h1><p className="mt-2 text-sm text-ink-muted">This workspace is not available yet.</p></main>; }
+function ComingSoon({ title }: { title: string }) { return <div className="mx-auto max-w-3xl"><h1 className="text-2xl font-bold text-ink">{title}</h1><p className="mt-2 text-sm text-ink-muted">This workspace is not available yet.</p></div>; }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

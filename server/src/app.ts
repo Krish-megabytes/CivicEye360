@@ -79,11 +79,9 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || env.allowedOrigins.includes(origin)) {
-          callback(null, true);
-          return;
-        }
-        callback(new Error('Origin not allowed'));
+        // Omit CORS headers for unknown origins instead of throwing: throwing
+        // here becomes a 500 before sameOriginGuard can answer with its 403.
+        callback(null, !origin || env.allowedOrigins.includes(origin));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
